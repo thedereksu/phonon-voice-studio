@@ -1,0 +1,33 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "info": {
+      "en-US": {
+        "title": "Phonon: Voice Style Writing",
+        "subtitle": "Voices, samples and review",
+        "description": "Write in a voice that sounds like you.\n\nPhonon lets you build your own writing voices from samples you paste in. Add a few examples of how you write, save them as a voice, and keep everything organized in one place.\n\nCreate a new voice in a few taps and configure it to suit your needs. Choose the length you want for your text, clear the screen when you want a fresh start, and head to the Review tab to look over your results.\n\nManage your sources with simple import settings. Add sample after sample, filter what you see, and save your preferences when you are done.\n\nPhonon is designed to feel clean and responsive, with smooth animations and gentle haptic feedback as you work.",
+        "keywords": [
+          "tone",
+          "draft",
+          "text",
+          "persona",
+          "import",
+          "clipboard",
+          "editor",
+          "notes",
+          "compose"
+        ],
+        "promoText": ""
+      }
+    }
+  },
+  "play": {
+    "info": {
+      "en-US": {
+        "title": "Phonon: Voice Style Writing",
+        "shortDescription": "Build writing voices from your own samples, set length and review results.",
+        "fullDescription": "Phonon helps you write in a voice that feels like your own. Paste in samples of your writing, save them as a voice, and keep every source organized in one tidy workspace.\n\nCreate a new voice with a single tap and configure it to match the style you want. Once a voice is ready, pick the length of the text you need, then clear the screen whenever you want to start fresh. The Review tab gives you a dedicated place to look over what you have produced.\n\nManage your sources with care. Open any source to see its pasted samples, add another sample when you have more material, and filter what is shown so you can find the right example quickly. Import settings can be saved so your preferences are there next time.\n\nThe interface is clean and modern, with smooth animations, gentle haptic feedback and a simple tab layout for home, review and voices. Copying and pasting text is easy thanks to clipboard support, and your data stays stored on your device.\n\nThe current version includes a demo mode that uses local sample data only, with a reset option so you can explore the voices screen and start over any time.\n\nIf you want a simple way to collect writing samples, shape them into distinct voices and review the results, this app gives you a focused place to do it."
+      }
+    }
+  }
+}
