@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "Phonon Voice Studio",
+    "slug": "pc9ce30c6b0e0428ea397fc38088bc600",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "scheme": "pc9ce30c6b0e0428ea397fc38088bc600",
+    "platforms": ["ios", "android", "web"],
+    "ios": {
+      "supportsTablet": false,
+      "requireFullScreen": true,
+      "bundleIdentifier": "app.phononvoicestudio.bcpp2v"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "./plugins/lovable-android-min-sdk",
+      "expo-router",
+      "expo-asset",
+      "expo-status-bar",
+      "expo-web-browser",
+      "expo-image",
+      "expo-font"
+    ],
+    "android": {
+      "package": "app.phononvoicestudio.bcpp2v"
+    }
+  }
+}
