@@ -5,7 +5,7 @@ import Constants from "expo-constants";
 import { Stack, ThemeProvider } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { colorScheme } from "nativewind";
-import { useLayoutEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import { Platform } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
@@ -17,6 +17,7 @@ import { platformStackOptions } from "../components/native/stackOptions";
 import { OSBridge } from "../components/os/OSBridge";
 import { ExpandHost } from "../components/ui/ExpandCard";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
+import { useStore } from "../lib/store";
 import { navigationThemes, useAppColorScheme } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
 
@@ -70,6 +71,12 @@ export default function RootLayout() {
     document.documentElement.classList.toggle("dark", scheme === "dark");
   }, [scheme]);
 
+  // The person's own choice of appearance (Voices tab) wins over the system's once it is read from storage.
+  const appearance = useStore((s) => s.appearance);
+  useEffect(() => {
+    colorScheme.set(appearance);
+  }, [appearance]);
+
   // A few milliseconds on Android and web, while storage answers which screens have had their entrance.
   if (!entranceReady) return null;
 
@@ -91,7 +98,14 @@ export default function RootLayout() {
                       headerShown: false,
                       ...platformStackOptions,
                     }}
-                  />
+                  >
+                    <Stack.Screen name="(tabs)" />
+                    <Stack.Screen name="voice" options={{ presentation: "modal", headerShown: true, title: "Voice" }} />
+                    <Stack.Screen
+                      name="source/[id]"
+                      options={{ presentation: "modal", headerShown: true, title: "Import settings" }}
+                    />
+                  </Stack>
                 </ExpandHost>
                 <ToastHost />
               </ThemeProvider>

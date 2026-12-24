@@ -1,0 +1,103 @@
+export interface GlobalRules {
+  bannedWords: string[];
+  disallowEmDashes: boolean;
+  maxExclamationMarks: number;
+  maxBoldSpans: number;
+  generalNotes: string[];
+}
+
+export type ConnectorType = "gmail" | "classroom" | "drive" | "manual";
+
+export interface SampleItem {
+  id: string;
+  title: string;
+  /** YYYY-MM-DD */
+  date: string;
+  category: string;
+  folderOrLabel: string;
+  excluded: boolean;
+  snippet: string;
+}
+
+export type DateRange = "3m" | "6m" | "1y" | "all";
+
+export interface ManualSample {
+  id: string;
+  title: string;
+  text: string;
+  createdAt: string;
+}
+
+export interface ImportExclusions {
+  dateRange: DateRange;
+  skipForwarded: boolean;
+  skipAutomated: boolean;
+  excludedGroups: string[];
+  manualSamples: ManualSample[];
+  previewItems: SampleItem[];
+}
+
+export interface ConnectorConfig {
+  id: ConnectorType;
+  name: string;
+  connected: boolean;
+  exclusions: ImportExclusions;
+}
+
+export type Formality = "casual" | "balanced" | "formal";
+
+export interface VoiceProfile {
+  id: string;
+  name: string;
+  isDefault: boolean;
+  mappedConnector?: ConnectorType;
+  description: string;
+  sources: ConnectorType[];
+  formality: Formality;
+  signOff?: string;
+  customRules: string[];
+  extraBannedWords: string[];
+}
+
+export type ProposalType =
+  | "add_rule"
+  | "add_banned_word"
+  | "set_signoff"
+  | "update_formality"
+  | "toggle_em_dash"
+  | "lower_exclamation_limit";
+
+export interface ProposedRuleUpdate {
+  id: string;
+  label: string;
+  detail: string;
+  type: ProposalType;
+  value: string;
+  selected: boolean;
+}
+
+export type LengthMode = "none" | "words" | "time";
+
+export interface LengthTarget {
+  mode: LengthMode;
+  /** Target word count. */
+  words: number;
+  /** Target speaking time in minutes. */
+  minutes: number;
+}
+
+export type Appearance = "system" | "light" | "dark";
+
+export interface AppState {
+  version: 1;
+  global: GlobalRules;
+  connectors: ConnectorConfig[];
+  voices: VoiceProfile[];
+  activeVoiceId: string;
+  draftTitle: string;
+  draftText: string;
+  prompt: string;
+  replyContext: string;
+  target: LengthTarget;
+  appearance: Appearance;
+}

@@ -18,6 +18,8 @@ export function Toggle({ label, detail, value, onChange, disabled, tint }: Toggl
         onValueChange={onChange}
         disabled={disabled}
         trackColor={{ true: tint ?? c.primary }}
+        // Quick view only: react-native-web paints the on-state thumb teal unless told otherwise.
+        {...({ activeThumbColor: c.card } as object)}
       />
     </View>
   );
