@@ -154,6 +154,7 @@ export function createSeedState(now: Date = new Date()): AppState {
     replyContext: "",
     target: { mode: "none", words: 200, minutes: 1.5 },
     appearance: "system",
+    freePromptUsed: false,
   };
 }
 

@@ -53,5 +53,12 @@ if (process.env.METRO_CACHE_ROOT) {
   }
 }
 
-// inlineRem 16 keeps Tailwind on the 4 pt grid on device (NativeWind defaults to 14, so p-4 would be 14 pt) and matches web.
-module.exports = withNativeWind(config, { input: "./global.css", inlineRem: 16 });
+// NativeWind's Tailwind child process discovers tailwind.config from process.cwd().
+// Expo may be launched from the monorepo root, so pin the process here explicitly.
+process.chdir(__dirname);
+
+module.exports = withNativeWind(config, {
+  input: `${__dirname}/global.css`,
+  configPath: `${__dirname}/tailwind.config.ts`,
+  inlineRem: 16,
+});

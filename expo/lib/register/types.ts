@@ -100,4 +100,5 @@ export interface AppState {
   replyContext: string;
   target: LengthTarget;
   appearance: Appearance;
+  freePromptUsed: boolean;
 }

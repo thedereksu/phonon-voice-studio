@@ -1,7 +1,9 @@
 import { useRouter } from "expo-router";
 import { Pressable, ScrollView, View } from "react-native";
+import { useState } from "react";
 
 import { SegmentedControl, Toggle } from "@/components/native";
+import { LoginSheet } from "@/components/phonon/LoginSheet";
 import { Card, IconButton, SectionTitle, useScreenPadding } from "@/components/phonon/ui";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
@@ -9,6 +11,7 @@ import { tick } from "@/lib/haptics";
 import type { Appearance, ConnectorType, VoiceProfile } from "@/lib/register/types";
 import { getState, resetDemoData, setConnected, setState, useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
+import { signOut, useSession } from "@/lib/supabase-auth";
 
 const sourceName: Record<ConnectorType, string> = { gmail: "Gmail", classroom: "Classroom", drive: "Drive", manual: "Manual" };
 
@@ -31,6 +34,8 @@ export default function VoicesScreen() {
   const activeId = useStore((s) => s.activeVoiceId);
   const connectors = useStore((s) => s.connectors);
   const appearance = useStore((s) => s.appearance);
+  const { session } = useSession();
+  const [showLogin, setShowLogin] = useState(false);
 
   const remove = (voice: VoiceProfile) => {
     const before = getState();
@@ -128,6 +133,24 @@ export default function VoicesScreen() {
       >
         <Text className="text-[15px] font-medium text-muted-foreground">Reset demo data</Text>
       </Pressable>
+
+      <SectionTitle className="mt-group">Account</SectionTitle>
+      <Card className="p-inset">
+        <Text className="text-[17px] font-semibold text-foreground">
+          {session ? session.user.email ?? "Signed in" : "Free prompt available"}
+        </Text>
+        <Text className="mt-stack text-[13px] text-muted-foreground">
+          {session ? "Google account connected" : "Sign in to continue generating drafts"}
+        </Text>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => session ? void signOut() : setShowLogin(true)}
+          className="mt-item min-h-[52px] items-center justify-center rounded-control border-hairline border-border bg-secondary active:opacity-70"
+        >
+          <Text className="text-[16px] font-semibold text-foreground">{session ? "Sign out" : "Sign in with Google"}</Text>
+        </Pressable>
+      </Card>
+      <LoginSheet visible={showLogin} onClose={() => setShowLogin(false)} />
     </ScrollView>
   );
 }

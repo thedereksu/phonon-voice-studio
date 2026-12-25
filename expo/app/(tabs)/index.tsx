@@ -13,6 +13,7 @@ import {
 } from "react-native";
 
 import { SegmentedControl } from "@/components/native";
+import { LoginSheet } from "@/components/phonon/LoginSheet";
 import { Chip, tone, useScreenPadding } from "@/components/phonon/ui";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
@@ -23,6 +24,7 @@ import { generateDraft } from "@/lib/register/draftGenerator";
 import { countWords, formatDuration, progressLabel, runStyleCheck, speakingSeconds } from "@/lib/register/styleCheck";
 import type { LengthMode } from "@/lib/register/types";
 import { getState, setState, useActiveVoice, usePendingSelection, useStore } from "@/lib/store";
+import { useSession } from "@/lib/supabase-auth";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
 import { cn } from "@/lib/utils";
@@ -48,7 +50,9 @@ export default function WriteScreen() {
   const prompt = useStore((s) => s.prompt);
   const replyContext = useStore((s) => s.replyContext);
   const target = useStore((s) => s.target);
+  const { session, loading: authLoading } = useSession();
 
+  const [showLogin, setShowLogin] = useState(false);
   const [showReply, setShowReply] = useState(false);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -75,15 +79,22 @@ export default function WriteScreen() {
   const progress = progressLabel(text, target);
 
   const generate = () => {
-    if (busy) return;
+    if (busy || authLoading) return;
+
+    const s = getState();
+    if (!session && s.freePromptUsed) {
+      setShowLogin(true);
+      return;
+    }
+
     setBusy(true);
     timers.current.push(
       setTimeout(() => {
-        const s = getState();
-        const active = s.voices.find((v) => v.id === s.activeVoiceId) ?? s.voices[0];
-        const previous = s.draftText;
-        const draft = generateDraft({ voice: active, prompt: s.prompt, replyContext: s.replyContext, target: s.target, global: s.global });
-        setState({ draftText: draft });
+        const current = getState();
+        const active = current.voices.find((v) => v.id === current.activeVoiceId) ?? current.voices[0];
+        const previous = current.draftText;
+        const draft = generateDraft({ voice: active, prompt: current.prompt, replyContext: current.replyContext, target: current.target, global: current.global });
+        setState({ draftText: draft, freePromptUsed: session ? current.freePromptUsed : true });
         setBusy(false);
         success();
         if (previous.trim()) {
@@ -288,6 +299,8 @@ export default function WriteScreen() {
             <Text className={cn("text-[15px] font-medium", tone[flags.length ? "warn" : "ok"].text)}>Review</Text>
           </Pressable>
         ) : null}
+
+        <LoginSheet visible={showLogin} onClose={() => setShowLogin(false)} />
       </ScrollView>
     </KeyboardAvoidingView>
   );

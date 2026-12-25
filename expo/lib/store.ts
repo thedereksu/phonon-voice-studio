@@ -45,6 +45,12 @@ AsyncStorage.getItem(KEY)
       const saved = JSON.parse(raw) as Partial<AppState>;
       if (saved.version === 1 && Array.isArray(saved.voices) && saved.voices.length > 0) {
         state = { ...state, ...saved };
+        if (
+          state.prompt === "Write a friendly update to the team about Friday's demo" &&
+          (state.draftText.startsWith("Hello, I am writing about the following:") || state.draftText === "")
+        ) {
+          state = { ...state, draftText: "", prompt: "", replyContext: "" };
+        }
       }
     }
   })
@@ -91,7 +97,8 @@ export function setConnected(id: ConnectorType, connected: boolean) {
 
 export function resetDemoData() {
   const appearance = state.appearance;
-  setState({ ...createSeedState(), appearance });
+  const freePromptUsed = state.freePromptUsed;
+  setState({ ...createSeedState(), appearance, freePromptUsed });
 }
 
 export function newId(prefix: string): string {
