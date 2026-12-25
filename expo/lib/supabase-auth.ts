@@ -30,9 +30,10 @@ export async function signIn(email: string, password: string): Promise<void> {
   if (error) throw error;
 }
 
-export async function signUp(email: string, password: string): Promise<void> {
-  const { error } = await supabase.auth.signUp({ email, password });
+export async function signUp(email: string, password: string): Promise<{ confirmationRequired: boolean }> {
+  const { data, error } = await supabase.auth.signUp({ email, password });
   if (error) throw error;
+  return { confirmationRequired: !data.session };
 }
 
 export async function signOut(): Promise<void> {

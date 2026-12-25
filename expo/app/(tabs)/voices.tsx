@@ -140,14 +140,16 @@ export default function VoicesScreen() {
           {session ? session.user.email ?? "Signed in" : "Free prompt available"}
         </Text>
         <Text className="mt-stack text-[13px] text-muted-foreground">
-          {session ? "Google account connected" : "Sign in to continue generating drafts"}
+          {session
+            ? `${session.user.app_metadata.provider === "google" ? "Google" : "Email"} account connected`
+            : "Create an account or sign in to save your work"}
         </Text>
         <Pressable
           accessibilityRole="button"
           onPress={() => session ? void signOut() : setShowLogin(true)}
           className="mt-item min-h-[52px] items-center justify-center rounded-control border-hairline border-border bg-secondary active:opacity-70"
         >
-          <Text className="text-[16px] font-semibold text-foreground">{session ? "Sign out" : "Sign in with Google"}</Text>
+          <Text className="text-[16px] font-semibold text-foreground">{session ? "Sign out" : "Create account or sign in"}</Text>
         </Pressable>
       </Card>
       <LoginSheet visible={showLogin} onClose={() => setShowLogin(false)} />
