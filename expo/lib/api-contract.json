@@ -1,0 +1,530 @@
+{
+  "apiVersion": 1,
+  "unknownEnumValue": "__unknown__",
+  "operations": [
+    {
+      "name": "deleteAccount",
+      "method": "DELETE",
+      "path": "/api/public/account",
+      "file": "src/routes/api/public/account.ts",
+      "summary": "Deletes the signed-in person's account. The user ID comes only from the verified token.",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "deleted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "deleted"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "generateDraft",
+      "method": "POST",
+      "path": "/api/public/drafts",
+      "file": "src/routes/api/public/drafts.ts",
+      "summary": "Writes a draft in the active voice, following every global and voice rule.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "activeVoice": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "maxLength": 80
+              },
+              "description": {
+                "type": "string",
+                "maxLength": 1000
+              },
+              "formality": {
+                "type": "string",
+                "enum": [
+                  "casual",
+                  "balanced",
+                  "formal"
+                ]
+              },
+              "signOff": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "customRules": {
+                "maxItems": 40,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 300
+                }
+              },
+              "extraBannedWords": {
+                "maxItems": 100,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 60
+                }
+              }
+            },
+            "required": [
+              "name",
+              "description",
+              "formality",
+              "customRules",
+              "extraBannedWords"
+            ]
+          },
+          "globalRules": {
+            "type": "object",
+            "properties": {
+              "bannedWords": {
+                "maxItems": 200,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 60
+                }
+              },
+              "disallowEmDashes": {
+                "type": "boolean"
+              },
+              "maxExclamationMarks": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 50
+              },
+              "maxBoldSpans": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 50
+              },
+              "generalNotes": {
+                "maxItems": 40,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 300
+                }
+              }
+            },
+            "required": [
+              "bannedWords",
+              "disallowEmDashes",
+              "maxExclamationMarks",
+              "maxBoldSpans",
+              "generalNotes"
+            ]
+          },
+          "replyContext": {
+            "type": "string",
+            "maxLength": 8000
+          },
+          "lengthTarget": {
+            "type": "object",
+            "properties": {
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "words",
+                  "time"
+                ]
+              },
+              "amount": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 3000
+              }
+            },
+            "required": [
+              "mode",
+              "amount"
+            ]
+          },
+          "manualSamples": {
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "maxLength": 120
+                },
+                "text": {
+                  "type": "string",
+                  "maxLength": 6000
+                }
+              },
+              "required": [
+                "title",
+                "text"
+              ]
+            }
+          }
+        },
+        "required": [
+          "prompt",
+          "activeVoice",
+          "globalRules"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "draft": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "draft"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "proposeRuleUpdates",
+      "method": "POST",
+      "path": "/api/public/rule-proposals",
+      "file": "src/routes/api/public/rule-proposals.ts",
+      "summary": "Compares a text with the active voice and global rules and proposes rule updates.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 30000
+          },
+          "activeVoice": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "maxLength": 80
+              },
+              "description": {
+                "type": "string",
+                "maxLength": 1000
+              },
+              "formality": {
+                "type": "string",
+                "enum": [
+                  "casual",
+                  "balanced",
+                  "formal"
+                ]
+              },
+              "signOff": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "customRules": {
+                "maxItems": 40,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 300
+                }
+              },
+              "extraBannedWords": {
+                "maxItems": 100,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 60
+                }
+              }
+            },
+            "required": [
+              "name",
+              "description",
+              "formality",
+              "customRules",
+              "extraBannedWords"
+            ]
+          },
+          "globalRules": {
+            "type": "object",
+            "properties": {
+              "bannedWords": {
+                "maxItems": 200,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 60
+                }
+              },
+              "disallowEmDashes": {
+                "type": "boolean"
+              },
+              "maxExclamationMarks": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 50
+              },
+              "maxBoldSpans": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 50
+              },
+              "generalNotes": {
+                "maxItems": 40,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 300
+                }
+              }
+            },
+            "required": [
+              "bannedWords",
+              "disallowEmDashes",
+              "maxExclamationMarks",
+              "maxBoldSpans",
+              "generalNotes"
+            ]
+          }
+        },
+        "required": [
+          "text",
+          "activeVoice",
+          "globalRules"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "proposals": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "add_rule",
+                    "add_banned_word",
+                    "set_signoff",
+                    "update_formality",
+                    "toggle_em_dash",
+                    "lower_exclamation_limit"
+                  ]
+                },
+                "label": {
+                  "type": "string"
+                },
+                "detail": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type",
+                "label",
+                "detail",
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "proposals"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "reviseDraft",
+      "method": "POST",
+      "path": "/api/public/drafts/revise",
+      "file": "src/routes/api/public/drafts.revise.ts",
+      "summary": "Repairs only the listed rule violations in a draft and keeps the rest of the wording.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "draft": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 30000
+          },
+          "failedRules": {
+            "minItems": 1,
+            "maxItems": 40,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 300
+            }
+          },
+          "activeVoice": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "maxLength": 80
+              },
+              "description": {
+                "type": "string",
+                "maxLength": 1000
+              },
+              "formality": {
+                "type": "string",
+                "enum": [
+                  "casual",
+                  "balanced",
+                  "formal"
+                ]
+              },
+              "signOff": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "customRules": {
+                "maxItems": 40,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 300
+                }
+              },
+              "extraBannedWords": {
+                "maxItems": 100,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 60
+                }
+              }
+            },
+            "required": [
+              "name",
+              "description",
+              "formality",
+              "customRules",
+              "extraBannedWords"
+            ]
+          },
+          "globalRules": {
+            "type": "object",
+            "properties": {
+              "bannedWords": {
+                "maxItems": 200,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 60
+                }
+              },
+              "disallowEmDashes": {
+                "type": "boolean"
+              },
+              "maxExclamationMarks": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 50
+              },
+              "maxBoldSpans": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 50
+              },
+              "generalNotes": {
+                "maxItems": 40,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 300
+                }
+              }
+            },
+            "required": [
+              "bannedWords",
+              "disallowEmDashes",
+              "maxExclamationMarks",
+              "maxBoldSpans",
+              "generalNotes"
+            ]
+          },
+          "lengthTarget": {
+            "type": "object",
+            "properties": {
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "words",
+                  "time"
+                ]
+              },
+              "amount": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 3000
+              }
+            },
+            "required": [
+              "mode",
+              "amount"
+            ]
+          }
+        },
+        "required": [
+          "draft",
+          "failedRules",
+          "activeVoice",
+          "globalRules"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "draft": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "draft"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "sources": {
+    "expo/lib/lovable-api-version.ts": "sha256:bbc28bb4d07a1e7199dd69f190bbfaac8cdd318c897aebaf1647153f5536ce16",
+    "src/integrations/supabase/client.server.ts": "sha256:56ec7f9ac40ccdf96d8aba4f7fe33a586590ac63420b81e6cd5dc1e4777ee28e",
+    "src/lib/ai-provider.server.ts": "sha256:3fbd39f8cb637a24ca1145cdc04e353956f4611ae001cc8ab640c6e3cb09b586",
+    "src/lib/ai-route.server.ts": "sha256:845c0abb818cc4830557b1230071593a934106fba1df0604616cb6026310486c",
+    "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
+    "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
+    "src/lib/api-schemas/voice.ts": "sha256:7a0165f4e98759a02b92bd63abf85001a781149361ccf1eab42c198c3414e603",
+    "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
+    "src/lib/voice-prompts.ts": "sha256:577ac52afb3e7770b7a3113885b973283ecd4394da17199cab40b6572787ad55",
+    "src/routes/api/public/account.ts": "sha256:709a043bb0da9fccff4d859f046483580a6a78eecf1ff279630c72dc2726658a",
+    "src/routes/api/public/drafts.revise.ts": "sha256:3d54e54f91e3c76e41b20ff2078576b8d990434b35b347c52262c46f565fb3bc",
+    "src/routes/api/public/drafts.ts": "sha256:92c22ddf48799d6a129cda743e0cca7192caeb725a421d0882c90a232efb990a",
+    "src/routes/api/public/rule-proposals.ts": "sha256:3ac55fb708dd1e8df343cd37a33c4985bf9a29c96af7c43b79f468e5cd48ab29",
+    "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b"
+  }
+}

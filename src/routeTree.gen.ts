@@ -10,33 +10,101 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ApiPublicAccountRouteImport } from './routes/api/public/account'
+import { Route as ApiPublicDraftsRouteImport } from './routes/api/public/drafts'
+import { Route as ApiPublicRuleProposalsRouteImport } from './routes/api/public/rule-proposals'
+import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
+import { Route as ApiPublicDraftsReviseRouteImport } from './routes/api/public/drafts.revise'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAccountRoute = ApiPublicAccountRouteImport.update({
+  id: '/api/public/account',
+  path: '/api/public/account',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicDraftsRoute = ApiPublicDraftsRouteImport.update({
+  id: '/api/public/drafts',
+  path: '/api/public/drafts',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicRuleProposalsRoute = ApiPublicRuleProposalsRouteImport.update({
+  id: '/api/public/rule-proposals',
+  path: '/api/public/rule-proposals',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
+  id: '/api/public/version',
+  path: '/api/public/version',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicDraftsReviseRoute = ApiPublicDraftsReviseRouteImport.update({
+  id: '/revise',
+  path: '/revise',
+  getParentRoute: () => ApiPublicDraftsRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/api/public/account': typeof ApiPublicAccountRoute
+  '/api/public/drafts': typeof ApiPublicDraftsRouteWithChildren
+  '/api/public/rule-proposals': typeof ApiPublicRuleProposalsRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/drafts/revise': typeof ApiPublicDraftsReviseRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/api/public/account': typeof ApiPublicAccountRoute
+  '/api/public/drafts': typeof ApiPublicDraftsRouteWithChildren
+  '/api/public/rule-proposals': typeof ApiPublicRuleProposalsRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/drafts/revise': typeof ApiPublicDraftsReviseRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/api/public/account': typeof ApiPublicAccountRoute
+  '/api/public/drafts': typeof ApiPublicDraftsRouteWithChildren
+  '/api/public/rule-proposals': typeof ApiPublicRuleProposalsRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/drafts/revise': typeof ApiPublicDraftsReviseRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/api/public/account'
+    | '/api/public/drafts'
+    | '/api/public/rule-proposals'
+    | '/api/public/version'
+    | '/api/public/drafts/revise'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/api/public/account'
+    | '/api/public/drafts'
+    | '/api/public/rule-proposals'
+    | '/api/public/version'
+    | '/api/public/drafts/revise'
+  id:
+    | '__root__'
+    | '/'
+    | '/api/public/account'
+    | '/api/public/drafts'
+    | '/api/public/rule-proposals'
+    | '/api/public/version'
+    | '/api/public/drafts/revise'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ApiPublicAccountRoute: typeof ApiPublicAccountRoute
+  ApiPublicDraftsRoute: typeof ApiPublicDraftsRouteWithChildren
+  ApiPublicRuleProposalsRoute: typeof ApiPublicRuleProposalsRoute
+  ApiPublicVersionRoute: typeof ApiPublicVersionRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +116,62 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/account': {
+      id: '/api/public/account'
+      path: '/api/public/account'
+      fullPath: '/api/public/account'
+      preLoaderRoute: typeof ApiPublicAccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/drafts': {
+      id: '/api/public/drafts'
+      path: '/api/public/drafts'
+      fullPath: '/api/public/drafts'
+      preLoaderRoute: typeof ApiPublicDraftsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/rule-proposals': {
+      id: '/api/public/rule-proposals'
+      path: '/api/public/rule-proposals'
+      fullPath: '/api/public/rule-proposals'
+      preLoaderRoute: typeof ApiPublicRuleProposalsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/version': {
+      id: '/api/public/version'
+      path: '/api/public/version'
+      fullPath: '/api/public/version'
+      preLoaderRoute: typeof ApiPublicVersionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/drafts/revise': {
+      id: '/api/public/drafts/revise'
+      path: '/revise'
+      fullPath: '/api/public/drafts/revise'
+      preLoaderRoute: typeof ApiPublicDraftsReviseRouteImport
+      parentRoute: typeof ApiPublicDraftsRoute
+    }
   }
 }
 
+interface ApiPublicDraftsRouteChildren {
+  ApiPublicDraftsReviseRoute: typeof ApiPublicDraftsReviseRoute
+}
+
+const ApiPublicDraftsRouteChildren: ApiPublicDraftsRouteChildren = {
+  ApiPublicDraftsReviseRoute: ApiPublicDraftsReviseRoute,
+}
+
+const ApiPublicDraftsRouteWithChildren = ApiPublicDraftsRoute._addFileChildren(
+  ApiPublicDraftsRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ApiPublicAccountRoute: ApiPublicAccountRoute,
+  ApiPublicDraftsRoute: ApiPublicDraftsRouteWithChildren,
+  ApiPublicRuleProposalsRoute: ApiPublicRuleProposalsRoute,
+  ApiPublicVersionRoute: ApiPublicVersionRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
