@@ -1,32 +1,29 @@
-# phonon
+# Welcome to your Lovable project
 
-A calm, distraction-free personal writing app for phones. Keep several writing voices, draft in a chosen voice, check the draft live against your rules, and refine those rules over time.
+This project was built with [Lovable](https://lovable.dev).
 
-## Current scope (MVP)
+## Build with Lovable
 
-- Local mock data only: Gmail, Google Classroom, Google Drive and Manual text are simulated sources. No sign-in, no server, no cloud storage.
-- Drafts are produced by deterministic on-device logic, not an AI service.
-- Everything is saved on the device and can be reset from the Voices tab.
+Open your project in the [Lovable editor](https://lovable.dev) and keep building.
 
-## Layout
+- **Ship faster**: describe what you want to build and Lovable handles the code.
+- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
+- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
 
-- `expo/` is the app (Expo Router, NativeWind, TypeScript).
-- `expo/app/(tabs)/` holds the three tabs: Write, Review (Check, Rules, Update) and Voices.
-- `expo/app/voice.tsx` and `expo/app/source/[id].tsx` are the voice and import-settings forms.
-- `expo/lib/register/` holds the types, seed data, style check, draft generator, rule analyzer and import filters, with tests in `register.test.ts`.
-- `expo/lib/store.ts` keeps the saved state.
+## Development
 
-## Local setup
+Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
 
-```
-cd expo
-npm install
+```sh
+git clone <this-repository-url>
+cd <repository-name>
+npm i
 npm run dev
 ```
 
-Run the logic tests with `bun test lib/register` from `expo/`.
+## Built with
 
-## Phase 2 roadmap (placeholder)
-
-- Google Workspace sign-in for Gmail, Drive and Classroom.
-- Real imports to build each voice from the person's own writing.
+- TanStack Start
+- TypeScript
+- React
+- Tailwind CSS
