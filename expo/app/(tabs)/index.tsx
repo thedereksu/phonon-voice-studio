@@ -20,8 +20,9 @@ import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
 import { copyText } from "@/lib/clipboard";
 import { success } from "@/lib/haptics";
-import { generateDraft } from "@/lib/register/draftGenerator";
-import { countWords, formatDuration, progressLabel, runStyleCheck, speakingSeconds } from "@/lib/register/styleCheck";
+import { generateDraft as generateAiDraft } from "@/lib/api.gen";
+import { ApiError } from "@/lib/lovable-api";
+import { countWords, progressLabel, runStyleCheck } from "@/lib/register/styleCheck";
 import type { LengthMode } from "@/lib/register/types";
 import { getState, setState, useActiveVoice, usePendingSelection, useStore } from "@/lib/store";
 import { useSession } from "@/lib/supabase-auth";
@@ -32,7 +33,6 @@ import { cn } from "@/lib/utils";
 const lengthModes: { label: string; value: LengthMode }[] = [
   { label: "No limit", value: "none" },
   { label: "Words", value: "words" },
-  { label: "Speaking time", value: "time" },
 ];
 
 type Selectable = { focus(): void; setSelection?: (s: number, e: number) => void; setSelectionRange?: (s: number, e: number) => void };
@@ -78,7 +78,7 @@ export default function WriteScreen() {
   const words = countWords(text);
   const progress = progressLabel(text, target);
 
-  const generate = () => {
+  const generate = async () => {
     if (busy || authLoading) return;
 
     const s = getState();
@@ -86,22 +86,54 @@ export default function WriteScreen() {
       setShowLogin(true);
       return;
     }
+    if (!s.prompt.trim()) {
+      toast.show({ message: "Add what you want to write first" });
+      return;
+    }
 
     setBusy(true);
-    timers.current.push(
-      setTimeout(() => {
-        const current = getState();
-        const active = current.voices.find((v) => v.id === current.activeVoiceId) ?? current.voices[0];
-        const previous = current.draftText;
-        const draft = generateDraft({ voice: active, prompt: current.prompt, replyContext: current.replyContext, target: current.target, global: current.global });
-        setState({ draftText: draft, freePromptUsed: session ? current.freePromptUsed : true });
-        setBusy(false);
-        success();
-        if (previous.trim()) {
-          toast.show({ message: "Draft replaced", action: { label: "Undo", onPress: () => setState({ draftText: previous }) } });
-        }
-      }, 600),
-    );
+    try {
+      const active = s.voices.find((v) => v.id === s.activeVoiceId) ?? s.voices[0];
+      const manualSamples = s.connectors
+        .filter((connector) => active.sources.includes(connector.id))
+        .flatMap((connector) => connector.exclusions.manualSamples)
+        .slice(0, 5)
+        .map((sample) => ({ title: sample.title, text: sample.text }));
+
+      const lengthTarget = s.target.mode === "words"
+        ? { mode: "words" as const, amount: s.target.words }
+        : undefined;
+
+      const result = await generateAiDraft({
+        prompt: s.prompt,
+        activeVoice: {
+          name: active.name,
+          description: active.description,
+          formality: active.formality,
+          ...(active.signOff ? { signOff: active.signOff } : {}),
+          customRules: active.customRules,
+          extraBannedWords: active.extraBannedWords,
+        },
+        globalRules: s.global,
+        ...(s.replyContext.trim() ? { replyContext: s.replyContext } : {}),
+        ...(lengthTarget ? { lengthTarget } : {}),
+        ...(manualSamples.length ? { manualSamples } : {}),
+      });
+
+      const previous = s.draftText;
+      setState({ draftText: result.draft, freePromptUsed: session ? s.freePromptUsed : true });
+      success();
+      if (previous.trim()) {
+        toast.show({ message: "Draft replaced", action: { label: "Undo", onPress: () => setState({ draftText: previous }) } });
+      }
+    } catch (error) {
+      const body = error instanceof ApiError && typeof error.body === "object" && error.body !== null
+        ? error.body as { message?: unknown }
+        : null;
+      toast.show({ message: typeof body?.message === "string" ? body.message : "The AI could not finish the draft. Try again." });
+    } finally {
+      setBusy(false);
+    }
   };
 
   const copy = async () => {
@@ -186,12 +218,12 @@ export default function WriteScreen() {
           <View className="mt-item flex-row items-center gap-stack">
             <NumberField
               key={target.mode}
-              label={target.mode === "words" ? "Target words" : "Target minutes"}
-              value={target.mode === "words" ? target.words : target.minutes}
-              decimal={target.mode === "time"}
-              onChange={(n) => setState({ target: target.mode === "words" ? { ...target, words: Math.round(n) } : { ...target, minutes: n } })}
+              label="Target words"
+              value={target.words}
+              decimal={false}
+              onChange={(n) => setState({ target: { ...target, mode: "words", words: Math.round(n) } })}
             />
-            <Text className="text-[15px] text-muted-foreground">{target.mode === "words" ? "words" : "min"}</Text>
+            <Text className="text-[15px] text-muted-foreground">words</Text>
             <View className="flex-1 items-end">
               {progress ? (
                 <View className="rounded-full bg-secondary px-3 py-1.5">
@@ -273,7 +305,7 @@ export default function WriteScreen() {
 
         <View className="mt-stack flex-row items-center">
           <Text accessibilityLabel="Draft length" className="flex-1 text-[13px] text-muted-foreground" style={{ fontVariant: ["tabular-nums"] }}>
-            {words} {words === 1 ? "word" : "words"} · ~{formatDuration(speakingSeconds(words))} spoken
+            {words} {words === 1 ? "word" : "words"}
           </Text>
           <Pressable
             accessibilityRole="button"

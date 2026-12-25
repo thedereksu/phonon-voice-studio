@@ -11,6 +11,7 @@ export const Route = createFileRoute("/api/public/drafts")({
   server: {
     handlers: apiHandlers(
       apiPost({
+        public: true,
         name: "generateDraft",
         summary: "Writes a draft in the active voice, following every global and voice rule.",
         input: z.object({

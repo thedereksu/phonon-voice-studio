@@ -76,14 +76,12 @@ export interface ProposedRuleUpdate {
   selected: boolean;
 }
 
-export type LengthMode = "none" | "words" | "time";
+export type LengthMode = "none" | "words";
 
 export interface LengthTarget {
   mode: LengthMode;
   /** Target word count. */
   words: number;
-  /** Target speaking time in minutes. */
-  minutes: number;
 }
 
 export type Appearance = "system" | "light" | "dark";

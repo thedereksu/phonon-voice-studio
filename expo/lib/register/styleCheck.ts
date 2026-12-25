@@ -37,16 +37,12 @@ export function formatDuration(seconds: number): string {
 /** Target in words, or null when no limit is set. */
 export function targetWords(target: LengthTarget): number | null {
   if (target.mode === "words") return target.words > 0 ? target.words : null;
-  if (target.mode === "time") return target.minutes > 0 ? Math.round(target.minutes * WORDS_PER_MINUTE) : null;
   return null;
 }
 
 export function progressLabel(text: string, target: LengthTarget): string | null {
   const words = countWords(text);
   if (target.mode === "words" && target.words > 0) return `${words} / ${target.words} words`;
-  if (target.mode === "time" && target.minutes > 0) {
-    return `~${formatDuration(speakingSeconds(words))} / ${formatDuration(Math.round(target.minutes * 60))}`;
-  }
   return null;
 }
 

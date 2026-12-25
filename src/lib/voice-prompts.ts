@@ -13,8 +13,7 @@ export const MAX_TARGET_WORDS = 3000;
 /** The requested length in words, or null when no target is set. */
 export function targetWordCount(length: LengthTargetInputT | undefined): number | null {
   if (!length) return null;
-  const words = length.mode === "time" ? length.amount * WORDS_PER_MINUTE : length.amount;
-  return Math.min(MAX_TARGET_WORDS, Math.max(1, Math.round(words)));
+  return Math.min(MAX_TARGET_WORDS, Math.max(1, Math.round(length.amount)));
 }
 
 /** Global and voice banned words, lowercased, without duplicates. */
@@ -86,11 +85,7 @@ function lengthSection(length: LengthTargetInputT | undefined): string | null {
   if (!words || !length) return null;
   const low = Math.round(words * 0.9);
   const high = Math.round(words * 1.1);
-  const why =
-    length.mode === "time"
-      ? ` (about ${length.amount} minute(s) of speaking at ${WORDS_PER_MINUTE} words per minute)`
-      : "";
-  return `LENGTH: Aim for ${words} words${why}. Stay between ${low} and ${high} words, counting the sign-off.`;
+  return `LENGTH: Aim for ${words} words. Stay between ${low} and ${high} words, counting the sign-off.`;
 }
 
 const OUTPUT =

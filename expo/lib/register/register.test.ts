@@ -9,7 +9,7 @@ import type { LengthTarget } from "./types";
 
 const now = new Date("2026-12-24T12:00:00Z");
 const seed = () => createSeedState(now);
-const none: LengthTarget = { mode: "none", words: 200, minutes: 1.5 };
+const none: LengthTarget = { mode: "none", words: 200 };
 const kinds = (text: string, s = seed(), target = none) =>
   runStyleCheck(text, s.global, s.voices[0], target).map((f) => f.kind);
 
@@ -47,18 +47,12 @@ describe("style check", () => {
   });
 
   test("length is flagged more than 15% under or over the target", () => {
-    const target: LengthTarget = { mode: "words", words: 100, minutes: 1 };
+    const target: LengthTarget = { mode: "words", words: 100 };
     const text = (n: number) => Array(n).fill("word").join(" ");
     expect(kinds(text(84), seed(), target)).toEqual(["length"]);
     expect(kinds(text(85), seed(), target)).toEqual([]);
     expect(kinds(text(115), seed(), target)).toEqual([]);
     expect(kinds(text(116), seed(), target)).toEqual(["length"]);
-  });
-
-  test("speaking time runs at 140 words per minute", () => {
-    const text = Array(142).fill("word").join(" ");
-    expect(progressLabel(text, { mode: "time", words: 200, minutes: 1.5 })).toBe("~1m 01s / 1m 30s");
-    expect(progressLabel(text, { mode: "words", words: 200, minutes: 1.5 })).toBe("142 / 200 words");
   });
 
   test("quick fixes clear their flags", () => {
@@ -95,16 +89,14 @@ describe("draft generator", () => {
     expect(draft.endsWith("Best regards,")).toBe(true);
   });
 
-  test("lands within 15% of a word or time target", () => {
+  test("lands within 15% of a word target", () => {
     for (const voice of s.voices) {
       for (const words of [60, 100, 200, 350, 600]) {
-        const draft = generateDraft({ voice, prompt, replyContext: "", target: { mode: "words", words, minutes: 1 }, global: s.global });
+        const draft = generateDraft({ voice, prompt, replyContext: "", target: { mode: "words", words }, global: s.global });
         const ratio = countWords(draft) / words;
         expect(ratio).toBeGreaterThanOrEqual(0.85);
         expect(ratio).toBeLessThanOrEqual(1.15);
       }
-      const timed = generateDraft({ voice, prompt, replyContext: "", target: { mode: "time", words: 0, minutes: 1.5 }, global: s.global });
-      expect(Math.abs(countWords(timed) / 210 - 1)).toBeLessThanOrEqual(0.15);
     }
   });
 

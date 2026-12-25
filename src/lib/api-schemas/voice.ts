@@ -22,7 +22,7 @@ export const GlobalRulesInput = z.object({
 
 // "words" carries a word count, "time" carries minutes of speaking at 140 words per minute.
 export const LengthTargetInput = z.object({
-  mode: z.enum(["words", "time"]),
+  mode: z.literal("words"),
   amount: z.number().positive().max(3000),
 });
 

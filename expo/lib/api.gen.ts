@@ -74,7 +74,7 @@ export interface GenerateDraftInput {
   };
   replyContext?: string;
   lengthTarget?: {
-    mode: "words" | "time";
+    mode: "words";
     amount: number;
   };
   /**
@@ -178,7 +178,7 @@ export interface ReviseDraftInput {
     generalNotes: string[];
   };
   lengthTarget?: {
-    mode: "words" | "time";
+    mode: "words";
     amount: number;
   };
 }

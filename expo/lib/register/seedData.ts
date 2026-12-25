@@ -152,7 +152,7 @@ export function createSeedState(now: Date = new Date()): AppState {
     draftText: "",
     prompt: "",
     replyContext: "",
-    target: { mode: "none", words: 200, minutes: 1.5 },
+    target: { mode: "none", words: 200 },
     appearance: "system",
     freePromptUsed: false,
   };
