@@ -34,7 +34,7 @@ export default function VoicesScreen() {
   const activeId = useStore((s) => s.activeVoiceId);
   const connectors = useStore((s) => s.connectors);
   const appearance = useStore((s) => s.appearance);
-  const { session } = useSession();
+  const { session, loading: sessionLoading } = useSession();
   const [showLogin, setShowLogin] = useState(false);
 
   const remove = (voice: VoiceProfile) => {
@@ -137,19 +137,25 @@ export default function VoicesScreen() {
       <SectionTitle className="mt-group">Account</SectionTitle>
       <Card className="p-inset">
         <Text className="text-[17px] font-semibold text-foreground">
-          {session ? session.user.email ?? "Signed in" : "Free prompt available"}
+          {sessionLoading ? "Checking account…" : session ? session.user.email ?? "Signed in" : "Not signed in"}
         </Text>
         <Text className="mt-stack text-[13px] text-muted-foreground">
-          {session
-            ? `${session.user.app_metadata.provider === "google" ? "Google" : "Email"} account connected`
-            : "Create an account or sign in to save your work"}
+          {sessionLoading
+            ? "Checking your saved sign-in status."
+            : session
+              ? `${session.user.app_metadata.provider === "google" ? "Google" : "Email"} account connected. Drafts and voices are stored on this device for now.`
+              : "Sign in to connect an account. Drafts and voices are stored on this device for now."}
         </Text>
         <Pressable
           accessibilityRole="button"
+          accessibilityState={{ disabled: sessionLoading }}
+          disabled={sessionLoading}
           onPress={() => session ? void signOut() : setShowLogin(true)}
-          className="mt-item min-h-[52px] items-center justify-center rounded-control border-hairline border-border bg-secondary active:opacity-70"
+          className={cn("mt-item min-h-[52px] items-center justify-center rounded-control border-hairline border-border bg-secondary active:opacity-70", sessionLoading && "opacity-50")}
         >
-          <Text className="text-[16px] font-semibold text-foreground">{session ? "Sign out" : "Create account or sign in"}</Text>
+          <Text className="text-[16px] font-semibold text-foreground">
+            {sessionLoading ? "Checking…" : session ? "Sign out" : "Create account or sign in"}
+          </Text>
         </Pressable>
       </Card>
       <LoginSheet visible={showLogin} onClose={() => setShowLogin(false)} />

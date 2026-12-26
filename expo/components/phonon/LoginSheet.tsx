@@ -94,8 +94,8 @@ export function LoginSheet({ visible, onClose }: LoginSheetProps) {
           </Text>
           <Text className="mt-stack text-[15px] leading-6 text-muted-foreground">
             {mode === "sign-up"
-              ? "Create an account to save your work and pick up where you left off."
-              : "Sign in to access your saved work."}
+              ? "Create an account to use Phonon account features. Your writing remains on this device for now."
+              : "Sign in to connect your Phonon account."}
           </Text>
 
           <Text className="mt-inset text-[14px] font-medium text-foreground">Email</Text>
