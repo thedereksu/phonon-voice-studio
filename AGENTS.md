@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Commit after every change, with a message describing it for the user: the user wants each edit saved to the connected GitHub repository, which Lovable pushes to after each turn.
+- Sign-in in the phone app goes through `lovable.auth.signInWithOAuth` from `expo/integrations/lovable` with basic sign-in only: Gmail, Drive and Classroom connector access is a separate, later consent.

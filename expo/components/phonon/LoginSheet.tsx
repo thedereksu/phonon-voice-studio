@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, View } from "react-native";
 
-import { lovable } from "@/integrations/lovable";
+import { GoogleSignInButton } from "@/components/phonon/GoogleSignInButton";
+import { lovable, NativeSignInError } from "@/integrations/lovable";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
 import { signIn, signUp } from "@/lib/supabase-auth";
@@ -65,10 +66,15 @@ export function LoginSheet({ visible, onClose }: LoginSheetProps) {
     resetMessages();
     try {
       const result = await lovable.auth.signInWithOAuth("google");
-      if (result.error) setError(result.error.message);
-      else if (!result.redirected) onClose();
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not connect with Google. Please try again.");
+      if (result.error) {
+        // Closing the Google window is not a failure: stay on this screen quietly.
+        const cancelled = result.error instanceof NativeSignInError && result.error.code === "cancelled";
+        if (!cancelled) setError("Google sign-in didn't finish. Please try again.");
+      } else if (!result.redirected) {
+        onClose();
+      }
+    } catch {
+      setError("Google sign-in didn't finish. Please try again.");
     } finally {
       setBusy(false);
     }
@@ -158,19 +164,12 @@ export function LoginSheet({ visible, onClose }: LoginSheetProps) {
           </View>
 
           <View className="mt-item h-px bg-border" />
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Continue with Google"
-            accessibilityState={{ busy, disabled: busy }}
-            disabled={busy}
+          <GoogleSignInButton
+            className="mt-item"
+            busy={busy}
+            label={mode === "sign-up" ? "Sign up with Google" : "Sign in with Google"}
             onPress={() => void signInWithGoogle()}
-            className="mt-item min-h-[52px] flex-row items-center justify-center rounded-control border-hairline border-border bg-background active:opacity-70"
-          >
-            <View className="mr-item h-[24px] w-[24px] items-center justify-center rounded-full bg-[#4285F4]">
-              <Text className="text-[14px] font-bold text-white">G</Text>
-            </View>
-            <Text className="text-[16px] font-semibold text-foreground">Continue with Google</Text>
-          </Pressable>
+          />
           <Pressable accessibilityRole="button" onPress={onClose} className="mt-item min-h-[44px] items-center justify-center active:opacity-60">
             <Text className="text-[15px] font-medium text-muted-foreground">Not now</Text>
           </Pressable>
