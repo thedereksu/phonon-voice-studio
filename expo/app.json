@@ -15,7 +15,13 @@
     },
     "web": {
       "bundler": "metro",
-      "output": "single"
+      "output": "single",
+      "name": "Phonon Voice Studio",
+      "shortName": "Phonon",
+      "description": "A focused workspace for preparing and practicing spoken presentations.",
+      "themeColor": "#171923",
+      "backgroundColor": "#F7F7FA",
+      "display": "standalone"
     },
     "plugins": [
       "./plugins/lovable-android-min-sdk",
