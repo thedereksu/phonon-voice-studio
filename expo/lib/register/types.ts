@@ -57,6 +57,8 @@ export interface VoiceProfile {
   signOff?: string;
   customRules: string[];
   extraBannedWords: string[];
+  /** Markdown writing voice guide built from pasted samples. */
+  guide?: string;
 }
 
 export type ProposalType =
@@ -73,6 +75,8 @@ export interface ProposedRuleUpdate {
   detail: string;
   type: ProposalType;
   value: string;
+  /** Whether it changes the rules shared by every voice or this voice only. */
+  section?: "global" | "profile";
   selected: boolean;
 }
 

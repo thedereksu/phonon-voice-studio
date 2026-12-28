@@ -118,6 +118,7 @@ export default function WriteScreen() {
         ...(s.replyContext.trim() ? { replyContext: s.replyContext } : {}),
         ...(lengthTarget ? { lengthTarget } : {}),
         ...(manualSamples.length ? { manualSamples } : {}),
+        ...(active.guide ? { voiceGuide: active.guide.slice(0, 12000) } : {}),
       });
 
       const previous = s.draftText;

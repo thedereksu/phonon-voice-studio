@@ -14,7 +14,9 @@ import { Route as ApiPublicAccountRouteImport } from './routes/api/public/accoun
 import { Route as ApiPublicDraftsRouteImport } from './routes/api/public/drafts'
 import { Route as ApiPublicRuleProposalsRouteImport } from './routes/api/public/rule-proposals'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
+import { Route as ApiPublicVoiceGuidesRouteImport } from './routes/api/public/voice-guides'
 import { Route as ApiPublicDraftsReviseRouteImport } from './routes/api/public/drafts.revise'
+import { Route as ApiPublicVoiceGuidesReviseRouteImport } from './routes/api/public/voice-guides.revise'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -41,11 +43,22 @@ const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
   path: '/api/public/version',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicVoiceGuidesRoute = ApiPublicVoiceGuidesRouteImport.update({
+  id: '/api/public/voice-guides',
+  path: '/api/public/voice-guides',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicDraftsReviseRoute = ApiPublicDraftsReviseRouteImport.update({
   id: '/revise',
   path: '/revise',
   getParentRoute: () => ApiPublicDraftsRoute,
 } as any)
+const ApiPublicVoiceGuidesReviseRoute =
+  ApiPublicVoiceGuidesReviseRouteImport.update({
+    id: '/revise',
+    path: '/revise',
+    getParentRoute: () => ApiPublicVoiceGuidesRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -53,7 +66,9 @@ export interface FileRoutesByFullPath {
   '/api/public/drafts': typeof ApiPublicDraftsRouteWithChildren
   '/api/public/rule-proposals': typeof ApiPublicRuleProposalsRoute
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/voice-guides': typeof ApiPublicVoiceGuidesRouteWithChildren
   '/api/public/drafts/revise': typeof ApiPublicDraftsReviseRoute
+  '/api/public/voice-guides/revise': typeof ApiPublicVoiceGuidesReviseRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -61,7 +76,9 @@ export interface FileRoutesByTo {
   '/api/public/drafts': typeof ApiPublicDraftsRouteWithChildren
   '/api/public/rule-proposals': typeof ApiPublicRuleProposalsRoute
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/voice-guides': typeof ApiPublicVoiceGuidesRouteWithChildren
   '/api/public/drafts/revise': typeof ApiPublicDraftsReviseRoute
+  '/api/public/voice-guides/revise': typeof ApiPublicVoiceGuidesReviseRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -70,7 +87,9 @@ export interface FileRoutesById {
   '/api/public/drafts': typeof ApiPublicDraftsRouteWithChildren
   '/api/public/rule-proposals': typeof ApiPublicRuleProposalsRoute
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/voice-guides': typeof ApiPublicVoiceGuidesRouteWithChildren
   '/api/public/drafts/revise': typeof ApiPublicDraftsReviseRoute
+  '/api/public/voice-guides/revise': typeof ApiPublicVoiceGuidesReviseRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -80,7 +99,9 @@ export interface FileRouteTypes {
     | '/api/public/drafts'
     | '/api/public/rule-proposals'
     | '/api/public/version'
+    | '/api/public/voice-guides'
     | '/api/public/drafts/revise'
+    | '/api/public/voice-guides/revise'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -88,7 +109,9 @@ export interface FileRouteTypes {
     | '/api/public/drafts'
     | '/api/public/rule-proposals'
     | '/api/public/version'
+    | '/api/public/voice-guides'
     | '/api/public/drafts/revise'
+    | '/api/public/voice-guides/revise'
   id:
     | '__root__'
     | '/'
@@ -96,7 +119,9 @@ export interface FileRouteTypes {
     | '/api/public/drafts'
     | '/api/public/rule-proposals'
     | '/api/public/version'
+    | '/api/public/voice-guides'
     | '/api/public/drafts/revise'
+    | '/api/public/voice-guides/revise'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -105,6 +130,7 @@ export interface RootRouteChildren {
   ApiPublicDraftsRoute: typeof ApiPublicDraftsRouteWithChildren
   ApiPublicRuleProposalsRoute: typeof ApiPublicRuleProposalsRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
+  ApiPublicVoiceGuidesRoute: typeof ApiPublicVoiceGuidesRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -144,12 +170,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicVersionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/voice-guides': {
+      id: '/api/public/voice-guides'
+      path: '/api/public/voice-guides'
+      fullPath: '/api/public/voice-guides'
+      preLoaderRoute: typeof ApiPublicVoiceGuidesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/drafts/revise': {
       id: '/api/public/drafts/revise'
       path: '/revise'
       fullPath: '/api/public/drafts/revise'
       preLoaderRoute: typeof ApiPublicDraftsReviseRouteImport
       parentRoute: typeof ApiPublicDraftsRoute
+    }
+    '/api/public/voice-guides/revise': {
+      id: '/api/public/voice-guides/revise'
+      path: '/revise'
+      fullPath: '/api/public/voice-guides/revise'
+      preLoaderRoute: typeof ApiPublicVoiceGuidesReviseRouteImport
+      parentRoute: typeof ApiPublicVoiceGuidesRoute
     }
   }
 }
@@ -166,12 +206,24 @@ const ApiPublicDraftsRouteWithChildren = ApiPublicDraftsRoute._addFileChildren(
   ApiPublicDraftsRouteChildren,
 )
 
+interface ApiPublicVoiceGuidesRouteChildren {
+  ApiPublicVoiceGuidesReviseRoute: typeof ApiPublicVoiceGuidesReviseRoute
+}
+
+const ApiPublicVoiceGuidesRouteChildren: ApiPublicVoiceGuidesRouteChildren = {
+  ApiPublicVoiceGuidesReviseRoute: ApiPublicVoiceGuidesReviseRoute,
+}
+
+const ApiPublicVoiceGuidesRouteWithChildren =
+  ApiPublicVoiceGuidesRoute._addFileChildren(ApiPublicVoiceGuidesRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ApiPublicAccountRoute: ApiPublicAccountRoute,
   ApiPublicDraftsRoute: ApiPublicDraftsRouteWithChildren,
   ApiPublicRuleProposalsRoute: ApiPublicRuleProposalsRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
+  ApiPublicVoiceGuidesRoute: ApiPublicVoiceGuidesRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

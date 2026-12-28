@@ -4,10 +4,13 @@ import { Pressable, View } from "react-native";
 import { SegmentedControl } from "@/components/native";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
+import { proposeRuleUpdates, updateVoiceGuide, UNKNOWN_ENUM_VALUE } from "@/lib/api.gen";
 import { success } from "@/lib/haptics";
 import { analyzeDraft, applyProposals } from "@/lib/register/ruleAnalyzer";
 import type { ProposedRuleUpdate } from "@/lib/register/types";
-import { getState, setState, useActiveVoice, useStore } from "@/lib/store";
+import { getState, newId, setState, updateVoice, useActiveVoice, useStore } from "@/lib/store";
+import { useSession } from "@/lib/supabase-auth";
+import { apiMessage, toVoiceInput } from "@/lib/voice-input";
 import { cn } from "@/lib/utils";
 
 import { Banner, Card, Checkbox } from "./ui";
@@ -26,10 +29,41 @@ export function UpdateTab() {
   const [proposals, setProposals] = useState<ProposedRuleUpdate[] | null>(null);
   const [applied, setApplied] = useState<string | null>(null);
 
-  const run = () => {
+  const { session } = useSession();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  // Signed in, the AI compares the text with the voice; signed out, a simpler check runs on this device.
+  const run = async () => {
+    if (busy) return;
     const s = getState();
+    const text = source === "draft" ? draft : pasted;
     setApplied(null);
-    setProposals(analyzeDraft(source === "draft" ? draft : pasted, voice, s.global));
+    setError("");
+    if (!session) {
+      setProposals(analyzeDraft(text, voice, s.global));
+      return;
+    }
+    setBusy(true);
+    setProposals(null);
+    try {
+      const result = await proposeRuleUpdates({
+        text: text.slice(0, 30000),
+        activeVoice: toVoiceInput(voice),
+        globalRules: s.global,
+        ...(voice.guide ? { voiceGuide: voice.guide.slice(0, 12000) } : {}),
+      });
+      const next: ProposedRuleUpdate[] = [];
+      for (const p of result.proposals) {
+        if (p.type === UNKNOWN_ENUM_VALUE || p.section === UNKNOWN_ENUM_VALUE) continue;
+        next.push({ id: newId("proposal"), type: p.type, section: p.section, label: p.label, detail: p.detail, value: p.value, selected: true });
+      }
+      setProposals(next);
+    } catch (e) {
+      setError(apiMessage(e, "The comparison could not finish. Try again."));
+    } finally {
+      setBusy(false);
+    }
   };
 
   const selected = proposals?.filter((p) => p.selected) ?? [];
@@ -39,6 +73,19 @@ export function UpdateTab() {
     success();
     setApplied(`${selected.length} ${selected.length === 1 ? "update" : "updates"} applied to ${voice.name}.`);
     setProposals(null);
+    // The full guide is rewritten only now, with the items the person approved.
+    if (voice.guide && session) {
+      const voiceId = voice.id;
+      updateVoiceGuide({
+        guide: voice.guide.slice(0, 12000),
+        approved: selected.map((p) => ({ section: p.section ?? "profile", label: p.label.slice(0, 160), detail: p.detail.slice(0, 300) })),
+      })
+        .then((r) => {
+          updateVoice(voiceId, { guide: r.guide });
+          setApplied((a) => (a ? `${a} Voice guide rewritten.` : a));
+        })
+        .catch(() => setError("The rules were saved, but the voice guide could not be rewritten. Rebuild it from the voice's edit screen."));
+    }
   };
 
   return (
@@ -67,11 +114,22 @@ export function UpdateTab() {
       ) : null}
       <Pressable
         accessibilityRole="button"
+        accessibilityState={{ disabled: busy, busy }}
+        disabled={busy}
         onPress={run}
-        className="min-h-[52px] items-center justify-center rounded-control bg-primary active:bg-primary/90"
+        className={cn("min-h-[52px] items-center justify-center rounded-control bg-primary active:bg-primary/90", busy && "opacity-50")}
       >
-        <Text className="text-[17px] font-semibold text-primary-foreground">Update from draft</Text>
+        <Text className="text-[17px] font-semibold text-primary-foreground">{busy ? "Comparing…" : error ? "Try again" : "Update from draft"}</Text>
       </Pressable>
+
+      {busy ? (
+        <Card className="gap-item">
+          <View className="h-[14px] w-1/2 rounded-full bg-muted" />
+          <View className="h-[14px] w-full rounded-full bg-muted" />
+          <View className="h-[14px] w-4/5 rounded-full bg-muted" />
+        </Card>
+      ) : null}
+      {error ? <Banner kind="warn">{error}</Banner> : null}
 
       {applied ? <Banner kind="ok">{applied}</Banner> : null}
 
@@ -90,7 +148,7 @@ export function UpdateTab() {
             <View key={p.id} className={cn(i > 0 && "border-t-hairline border-border")}>
               <Checkbox
                 label={p.label}
-                detail={p.detail}
+                detail={p.section ? `${p.section === "global" ? "Global rules" : voice.name} · ${p.detail}` : p.detail}
                 checked={p.selected}
                 onChange={(next) => setProposals(proposals.map((x) => (x.id === p.id ? { ...x, selected: next } : x)))}
               />

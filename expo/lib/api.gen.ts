@@ -35,6 +35,26 @@ function _knownEnums(value: unknown, shape: EnumShape): unknown {
   return value;
 }
 
+export interface BuildVoiceGuideInput {
+  name: string;
+  category?: string;
+  /**
+   * @maxItems 6
+   */
+  samples: {
+    title: string;
+    text: string;
+  }[];
+  instructions?: string;
+}
+export interface BuildVoiceGuideOutput {
+  guide: string;
+}
+/** Builds a writing voice guide from pasted samples and optional instructions. */
+export function buildVoiceGuide(input: BuildVoiceGuideInput): Promise<BuildVoiceGuideOutput> {
+  return api.post<BuildVoiceGuideOutput>(`/api/public/voice-guides`, input);
+}
+
 export interface DeleteAccountOutput {
   deleted: boolean;
 }
@@ -84,6 +104,7 @@ export interface GenerateDraftInput {
     title: string;
     text: string;
   }[];
+  voiceGuide?: string;
 }
 export interface GenerateDraftOutput {
   draft: string;
@@ -122,6 +143,7 @@ export interface ProposeRuleUpdatesInput {
      */
     generalNotes: string[];
   };
+  voiceGuide?: string;
 }
 export interface ProposeRuleUpdatesOutput {
   proposals: {
@@ -133,6 +155,7 @@ export interface ProposeRuleUpdatesOutput {
       | "toggle_em_dash"
       | "lower_exclamation_limit"
       | "__unknown__";
+    section: "global" | "profile" | "__unknown__";
     label: string;
     detail: string;
     value: string;
@@ -140,7 +163,7 @@ export interface ProposeRuleUpdatesOutput {
 }
 /** Compares a text with the active voice and global rules and proposes rule updates. */
 export function proposeRuleUpdates(input: ProposeRuleUpdatesInput): Promise<ProposeRuleUpdatesOutput> {
-  return api.post<ProposeRuleUpdatesOutput>(`/api/public/rule-proposals`, input).then((data) => _knownEnums(data, {"props":{"proposals":{"items":{"props":{"type":{"enum":["add_rule","add_banned_word","set_signoff","update_formality","toggle_em_dash","lower_exclamation_limit"]}}}}}}) as ProposeRuleUpdatesOutput);
+  return api.post<ProposeRuleUpdatesOutput>(`/api/public/rule-proposals`, input).then((data) => _knownEnums(data, {"props":{"proposals":{"items":{"props":{"type":{"enum":["add_rule","add_banned_word","set_signoff","update_formality","toggle_em_dash","lower_exclamation_limit"]},"section":{"enum":["global","profile"]}}}}}}) as ProposeRuleUpdatesOutput);
 }
 
 export interface ReviseDraftInput {
@@ -188,4 +211,24 @@ export interface ReviseDraftOutput {
 /** Repairs only the listed rule violations in a draft and keeps the rest of the wording. */
 export function reviseDraft(input: ReviseDraftInput): Promise<ReviseDraftOutput> {
   return api.post<ReviseDraftOutput>(`/api/public/drafts/revise`, input);
+}
+
+export interface UpdateVoiceGuideInput {
+  guide: string;
+  /**
+   * @minItems 1
+   * @maxItems 8
+   */
+  approved: {
+    section: "global" | "profile";
+    label: string;
+    detail: string;
+  }[];
+}
+export interface UpdateVoiceGuideOutput {
+  guide: string;
+}
+/** Rewrites a voice guide with the changes the person approved. */
+export function updateVoiceGuide(input: UpdateVoiceGuideInput): Promise<UpdateVoiceGuideOutput> {
+  return api.post<UpdateVoiceGuideOutput>(`/api/public/voice-guides/revise`, input);
 }

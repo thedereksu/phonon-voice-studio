@@ -4,7 +4,7 @@ import { z } from "zod/v4";
 import { completeText } from "@/lib/ai-provider.server";
 import { runAi } from "@/lib/ai-route.server";
 import { apiError, apiHandlers, apiPost } from "@/lib/api-route";
-import { GlobalRulesInput, Proposal, VoiceInput } from "@/lib/api-schemas/voice";
+import { GlobalRulesInput, Proposal, VoiceGuideInput, VoiceInput } from "@/lib/api-schemas/voice";
 import { buildAnalysisSystemPrompt, countWords, PROPOSALS_JSON_SCHEMA, sanitizeProposals } from "@/lib/voice-prompts";
 
 export const Route = createFileRoute("/api/public/rule-proposals")({
@@ -17,6 +17,7 @@ export const Route = createFileRoute("/api/public/rule-proposals")({
           text: z.string().max(30000),
           activeVoice: VoiceInput,
           globalRules: GlobalRulesInput,
+          voiceGuide: VoiceGuideInput.optional(),
         }),
         output: z.object({ proposals: z.array(Proposal) }),
         handler: async ({ input }) => {
@@ -24,7 +25,7 @@ export const Route = createFileRoute("/api/public/rule-proposals")({
           if (countWords(input.text) < 25) return { proposals: [] };
           const raw = await runAi(() =>
             completeText({
-              system: buildAnalysisSystemPrompt(input.activeVoice, input.globalRules),
+              system: buildAnalysisSystemPrompt(input.activeVoice, input.globalRules, input.voiceGuide),
               user: `TEXT TO ANALYZE:\n${input.text}`,
               json: { name: "rule_proposals", schema: PROPOSALS_JSON_SCHEMA },
             }),

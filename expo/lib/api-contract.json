@@ -3,6 +3,71 @@
   "unknownEnumValue": "__unknown__",
   "operations": [
     {
+      "name": "buildVoiceGuide",
+      "method": "POST",
+      "path": "/api/public/voice-guides",
+      "file": "src/routes/api/public/voice-guides.ts",
+      "summary": "Builds a writing voice guide from pasted samples and optional instructions.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "category": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "samples": {
+            "maxItems": 6,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "maxLength": 120
+                },
+                "text": {
+                  "type": "string",
+                  "maxLength": 6000
+                }
+              },
+              "required": [
+                "title",
+                "text"
+              ]
+            }
+          },
+          "instructions": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "name",
+          "samples"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "guide": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "guide"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "deleteAccount",
       "method": "DELETE",
       "path": "/api/public/account",
@@ -171,6 +236,10 @@
                 "text"
               ]
             }
+          },
+          "voiceGuide": {
+            "type": "string",
+            "maxLength": 12000
           }
         },
         "required": [
@@ -296,6 +365,10 @@
               "maxBoldSpans",
               "generalNotes"
             ]
+          },
+          "voiceGuide": {
+            "type": "string",
+            "maxLength": 12000
           }
         },
         "required": [
@@ -324,6 +397,13 @@
                     "lower_exclamation_limit"
                   ]
                 },
+                "section": {
+                  "type": "string",
+                  "enum": [
+                    "global",
+                    "profile"
+                  ]
+                },
                 "label": {
                   "type": "string"
                 },
@@ -336,6 +416,7 @@
               },
               "required": [
                 "type",
+                "section",
                 "label",
                 "detail",
                 "value"
@@ -503,6 +584,72 @@
         ],
         "additionalProperties": false
       }
+    },
+    {
+      "name": "updateVoiceGuide",
+      "method": "POST",
+      "path": "/api/public/voice-guides/revise",
+      "file": "src/routes/api/public/voice-guides.revise.ts",
+      "summary": "Rewrites a voice guide with the changes the person approved.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "guide": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "approved": {
+            "minItems": 1,
+            "maxItems": 8,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "section": {
+                  "type": "string",
+                  "enum": [
+                    "global",
+                    "profile"
+                  ]
+                },
+                "label": {
+                  "type": "string",
+                  "maxLength": 160
+                },
+                "detail": {
+                  "type": "string",
+                  "maxLength": 300
+                }
+              },
+              "required": [
+                "section",
+                "label",
+                "detail"
+              ]
+            }
+          }
+        },
+        "required": [
+          "guide",
+          "approved"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "guide": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "guide"
+        ],
+        "additionalProperties": false
+      }
     }
   ],
   "sources": {
@@ -512,13 +659,15 @@
     "src/lib/ai-route.server.ts": "sha256:845c0abb818cc4830557b1230071593a934106fba1df0604616cb6026310486c",
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
-    "src/lib/api-schemas/voice.ts": "sha256:92e8363268ba0687ccf6a17374069d8aaf2570269d29612a67e1bbb8c8341f15",
+    "src/lib/api-schemas/voice.ts": "sha256:4a454e9e01dcc23de1c90b130572725e15175d163beaf45c4cbda1e2cbf3de83",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
-    "src/lib/voice-prompts.ts": "sha256:74d2c1fede14e7f4b4066e0bf4ec2369893f69b14312ad97d14fcc4c74bd5687",
+    "src/lib/voice-prompts.ts": "sha256:27fb48e7bb4668630b7c680580ff750ef0339532cc130c92a9c01e5a86d19c3c",
     "src/routes/api/public/account.ts": "sha256:709a043bb0da9fccff4d859f046483580a6a78eecf1ff279630c72dc2726658a",
     "src/routes/api/public/drafts.revise.ts": "sha256:3d54e54f91e3c76e41b20ff2078576b8d990434b35b347c52262c46f565fb3bc",
-    "src/routes/api/public/drafts.ts": "sha256:83074929ed5d99f909d3545fe959ee91bd4e5fa05fb69d80cf75d282e61cc4a8",
-    "src/routes/api/public/rule-proposals.ts": "sha256:3ac55fb708dd1e8df343cd37a33c4985bf9a29c96af7c43b79f468e5cd48ab29",
-    "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b"
+    "src/routes/api/public/drafts.ts": "sha256:96cbb74d9497106bd7ddb308f4b17985247aa03669c17309d9093fffccef1c55",
+    "src/routes/api/public/rule-proposals.ts": "sha256:dd69a37ac98aef32c3e5b1ad841a429a933b5fb5ffcd5eeca46a8b7a09c86b64",
+    "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b",
+    "src/routes/api/public/voice-guides.revise.ts": "sha256:8f5cf0fdd85442fb87ba8fbd638f6e6370a67cba4cdb7ac7ef254c4814d7c230",
+    "src/routes/api/public/voice-guides.ts": "sha256:25c639e75c97f297285c253235b90f9c69f5221b3998cf2aca3cee4032e987be"
   }
 }

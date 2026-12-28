@@ -40,8 +40,14 @@ export const ProposalType = z.enum([
   "lower_exclamation_limit",
 ]);
 
+// "global" changes the rules shared by every voice, "profile" changes the active voice only.
+export const ProposalSection = z.enum(["global", "profile"]);
+
+export const VoiceGuideInput = z.string().max(12000);
+
 export const Proposal = z.object({
   type: ProposalType,
+  section: ProposalSection,
   label: z.string(),
   detail: z.string(),
   value: z.string(),

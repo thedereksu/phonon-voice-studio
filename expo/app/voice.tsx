@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { SegmentedControl } from "@/components/native";
 import { formalityOptions } from "@/components/phonon/RulesTab";
 import { Checkbox, Label } from "@/components/phonon/ui";
+import { VoiceGuideSection } from "@/components/phonon/VoiceGuide";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
 import type { ConnectorType, Formality, VoiceProfile } from "@/lib/register/types";
@@ -26,6 +27,7 @@ export default function VoiceScreen() {
   const [sources, setSources] = useState<ConnectorType[]>(existing?.sources ?? []);
   const [signOff, setSignOff] = useState(existing?.signOff ?? "");
   const [rules, setRules] = useState((existing?.customRules ?? []).join("\n"));
+  const [guide, setGuide] = useState(existing?.guide ?? "");
   const [error, setError] = useState("");
 
   const close = () => (router.canGoBack() ? router.back() : router.replace("/voices"));
@@ -37,7 +39,7 @@ export default function VoiceScreen() {
       return;
     }
     const customRules = rules.split("\n").map((r) => r.trim()).filter(Boolean);
-    const fields = { name: trimmed, description: description.trim(), formality, sources, signOff: signOff.trim() || undefined, customRules };
+    const fields = { name: trimmed, description: description.trim(), formality, sources, signOff: signOff.trim() || undefined, customRules, guide: guide || undefined };
     if (existing) {
       setState((s) => ({ ...s, voices: s.voices.map((v) => (v.id === existing.id ? { ...v, ...fields } : v)) }));
     } else {
@@ -118,6 +120,7 @@ export default function VoiceScreen() {
             style={{ textAlignVertical: "top" }}
           />
         </View>
+        <VoiceGuideSection name={name} sources={sources} guide={guide} onChange={setGuide} />
         <View className="mt-stack flex-row gap-stack">
           <Pressable
             accessibilityRole="button"
