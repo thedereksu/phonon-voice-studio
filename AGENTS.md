@@ -33,3 +33,5 @@ use the editor.
 
 - Commit after every change, with a message describing it for the user: the user wants each edit saved to the connected GitHub repository, which Lovable pushes to after each turn.
 - Sign-in in the phone app goes through `lovable.auth.signInWithOAuth` from `expo/integrations/lovable` with basic sign-in only: Gmail, Drive and Classroom connector access is a separate, later consent.
+- Every AI prompt starts from `ENGINE` in `src/lib/voice-prompts.ts` and names its mode (build voice, draft, update voice): one engine identity keeps the three calls consistent.
+- The engine never reads Gmail, Drive or Classroom: voice guides are built only from pasted samples until real connectors exist, so nothing is invented from the demo items.
