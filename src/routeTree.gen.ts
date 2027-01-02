@@ -12,11 +12,14 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApiPublicAccountRouteImport } from './routes/api/public/account'
 import { Route as ApiPublicDraftsRouteImport } from './routes/api/public/drafts'
+import { Route as ApiPublicGmailConnectionRouteImport } from './routes/api/public/gmail-connection'
 import { Route as ApiPublicRuleProposalsRouteImport } from './routes/api/public/rule-proposals'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as ApiPublicVoiceGuidesRouteImport } from './routes/api/public/voice-guides'
 import { Route as ApiPublicDraftsReviseRouteImport } from './routes/api/public/drafts.revise'
+import { Route as ApiPublicGmailConnectionCompleteRouteImport } from './routes/api/public/gmail-connection.complete'
 import { Route as ApiPublicVoiceGuidesReviseRouteImport } from './routes/api/public/voice-guides.revise'
+import { Route as ApiPublicOauthGmailReturnToRouteImport } from './routes/api/public/oauth.gmail-return.$to'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -33,6 +36,12 @@ const ApiPublicDraftsRoute = ApiPublicDraftsRouteImport.update({
   path: '/api/public/drafts',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicGmailConnectionRoute =
+  ApiPublicGmailConnectionRouteImport.update({
+    id: '/api/public/gmail-connection',
+    path: '/api/public/gmail-connection',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicRuleProposalsRoute = ApiPublicRuleProposalsRouteImport.update({
   id: '/api/public/rule-proposals',
   path: '/api/public/rule-proposals',
@@ -53,43 +62,64 @@ const ApiPublicDraftsReviseRoute = ApiPublicDraftsReviseRouteImport.update({
   path: '/revise',
   getParentRoute: () => ApiPublicDraftsRoute,
 } as any)
+const ApiPublicGmailConnectionCompleteRoute =
+  ApiPublicGmailConnectionCompleteRouteImport.update({
+    id: '/complete',
+    path: '/complete',
+    getParentRoute: () => ApiPublicGmailConnectionRoute,
+  } as any)
 const ApiPublicVoiceGuidesReviseRoute =
   ApiPublicVoiceGuidesReviseRouteImport.update({
     id: '/revise',
     path: '/revise',
     getParentRoute: () => ApiPublicVoiceGuidesRoute,
   } as any)
+const ApiPublicOauthGmailReturnToRoute =
+  ApiPublicOauthGmailReturnToRouteImport.update({
+    id: '/api/public/oauth/gmail-return/$to',
+    path: '/api/public/oauth/gmail-return/$to',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/api/public/account': typeof ApiPublicAccountRoute
   '/api/public/drafts': typeof ApiPublicDraftsRouteWithChildren
+  '/api/public/gmail-connection': typeof ApiPublicGmailConnectionRouteWithChildren
   '/api/public/rule-proposals': typeof ApiPublicRuleProposalsRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/voice-guides': typeof ApiPublicVoiceGuidesRouteWithChildren
   '/api/public/drafts/revise': typeof ApiPublicDraftsReviseRoute
+  '/api/public/gmail-connection/complete': typeof ApiPublicGmailConnectionCompleteRoute
   '/api/public/voice-guides/revise': typeof ApiPublicVoiceGuidesReviseRoute
+  '/api/public/oauth/gmail-return/$to': typeof ApiPublicOauthGmailReturnToRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/api/public/account': typeof ApiPublicAccountRoute
   '/api/public/drafts': typeof ApiPublicDraftsRouteWithChildren
+  '/api/public/gmail-connection': typeof ApiPublicGmailConnectionRouteWithChildren
   '/api/public/rule-proposals': typeof ApiPublicRuleProposalsRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/voice-guides': typeof ApiPublicVoiceGuidesRouteWithChildren
   '/api/public/drafts/revise': typeof ApiPublicDraftsReviseRoute
+  '/api/public/gmail-connection/complete': typeof ApiPublicGmailConnectionCompleteRoute
   '/api/public/voice-guides/revise': typeof ApiPublicVoiceGuidesReviseRoute
+  '/api/public/oauth/gmail-return/$to': typeof ApiPublicOauthGmailReturnToRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/api/public/account': typeof ApiPublicAccountRoute
   '/api/public/drafts': typeof ApiPublicDraftsRouteWithChildren
+  '/api/public/gmail-connection': typeof ApiPublicGmailConnectionRouteWithChildren
   '/api/public/rule-proposals': typeof ApiPublicRuleProposalsRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/voice-guides': typeof ApiPublicVoiceGuidesRouteWithChildren
   '/api/public/drafts/revise': typeof ApiPublicDraftsReviseRoute
+  '/api/public/gmail-connection/complete': typeof ApiPublicGmailConnectionCompleteRoute
   '/api/public/voice-guides/revise': typeof ApiPublicVoiceGuidesReviseRoute
+  '/api/public/oauth/gmail-return/$to': typeof ApiPublicOauthGmailReturnToRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -97,40 +127,51 @@ export interface FileRouteTypes {
     | '/'
     | '/api/public/account'
     | '/api/public/drafts'
+    | '/api/public/gmail-connection'
     | '/api/public/rule-proposals'
     | '/api/public/version'
     | '/api/public/voice-guides'
     | '/api/public/drafts/revise'
+    | '/api/public/gmail-connection/complete'
     | '/api/public/voice-guides/revise'
+    | '/api/public/oauth/gmail-return/$to'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/api/public/account'
     | '/api/public/drafts'
+    | '/api/public/gmail-connection'
     | '/api/public/rule-proposals'
     | '/api/public/version'
     | '/api/public/voice-guides'
     | '/api/public/drafts/revise'
+    | '/api/public/gmail-connection/complete'
     | '/api/public/voice-guides/revise'
+    | '/api/public/oauth/gmail-return/$to'
   id:
     | '__root__'
     | '/'
     | '/api/public/account'
     | '/api/public/drafts'
+    | '/api/public/gmail-connection'
     | '/api/public/rule-proposals'
     | '/api/public/version'
     | '/api/public/voice-guides'
     | '/api/public/drafts/revise'
+    | '/api/public/gmail-connection/complete'
     | '/api/public/voice-guides/revise'
+    | '/api/public/oauth/gmail-return/$to'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ApiPublicAccountRoute: typeof ApiPublicAccountRoute
   ApiPublicDraftsRoute: typeof ApiPublicDraftsRouteWithChildren
+  ApiPublicGmailConnectionRoute: typeof ApiPublicGmailConnectionRouteWithChildren
   ApiPublicRuleProposalsRoute: typeof ApiPublicRuleProposalsRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   ApiPublicVoiceGuidesRoute: typeof ApiPublicVoiceGuidesRouteWithChildren
+  ApiPublicOauthGmailReturnToRoute: typeof ApiPublicOauthGmailReturnToRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -154,6 +195,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/drafts'
       fullPath: '/api/public/drafts'
       preLoaderRoute: typeof ApiPublicDraftsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/gmail-connection': {
+      id: '/api/public/gmail-connection'
+      path: '/api/public/gmail-connection'
+      fullPath: '/api/public/gmail-connection'
+      preLoaderRoute: typeof ApiPublicGmailConnectionRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/rule-proposals': {
@@ -184,12 +232,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicDraftsReviseRouteImport
       parentRoute: typeof ApiPublicDraftsRoute
     }
+    '/api/public/gmail-connection/complete': {
+      id: '/api/public/gmail-connection/complete'
+      path: '/complete'
+      fullPath: '/api/public/gmail-connection/complete'
+      preLoaderRoute: typeof ApiPublicGmailConnectionCompleteRouteImport
+      parentRoute: typeof ApiPublicGmailConnectionRoute
+    }
     '/api/public/voice-guides/revise': {
       id: '/api/public/voice-guides/revise'
       path: '/revise'
       fullPath: '/api/public/voice-guides/revise'
       preLoaderRoute: typeof ApiPublicVoiceGuidesReviseRouteImport
       parentRoute: typeof ApiPublicVoiceGuidesRoute
+    }
+    '/api/public/oauth/gmail-return/$to': {
+      id: '/api/public/oauth/gmail-return/$to'
+      path: '/api/public/oauth/gmail-return/$to'
+      fullPath: '/api/public/oauth/gmail-return/$to'
+      preLoaderRoute: typeof ApiPublicOauthGmailReturnToRouteImport
+      parentRoute: typeof rootRouteImport
     }
   }
 }
@@ -206,6 +268,21 @@ const ApiPublicDraftsRouteWithChildren = ApiPublicDraftsRoute._addFileChildren(
   ApiPublicDraftsRouteChildren,
 )
 
+interface ApiPublicGmailConnectionRouteChildren {
+  ApiPublicGmailConnectionCompleteRoute: typeof ApiPublicGmailConnectionCompleteRoute
+}
+
+const ApiPublicGmailConnectionRouteChildren: ApiPublicGmailConnectionRouteChildren =
+  {
+    ApiPublicGmailConnectionCompleteRoute:
+      ApiPublicGmailConnectionCompleteRoute,
+  }
+
+const ApiPublicGmailConnectionRouteWithChildren =
+  ApiPublicGmailConnectionRoute._addFileChildren(
+    ApiPublicGmailConnectionRouteChildren,
+  )
+
 interface ApiPublicVoiceGuidesRouteChildren {
   ApiPublicVoiceGuidesReviseRoute: typeof ApiPublicVoiceGuidesReviseRoute
 }
@@ -221,9 +298,11 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ApiPublicAccountRoute: ApiPublicAccountRoute,
   ApiPublicDraftsRoute: ApiPublicDraftsRouteWithChildren,
+  ApiPublicGmailConnectionRoute: ApiPublicGmailConnectionRouteWithChildren,
   ApiPublicRuleProposalsRoute: ApiPublicRuleProposalsRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
   ApiPublicVoiceGuidesRoute: ApiPublicVoiceGuidesRouteWithChildren,
+  ApiPublicOauthGmailReturnToRoute: ApiPublicOauthGmailReturnToRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
